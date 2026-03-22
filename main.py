@@ -5,6 +5,7 @@ import locale
 import os
 import shlex
 import subprocess
+import sys
 import threading
 import tkinter as tk
 from dataclasses import dataclass
@@ -23,7 +24,11 @@ ctk.set_appearance_mode("system")
 ctk.set_default_color_theme("green")
 
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = (
+    Path(sys.executable).resolve().parent
+    if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent
+)
 TOOLS_DIR = BASE_DIR / "tools"
 DEFAULT_ENCODING = locale.getpreferredencoding(False) or "utf-8"
 BOOT_PARTITIONS = ("boot_a", "boot_b")
