@@ -1,0 +1,86 @@
+# Несколько конфигов можно хранить рядом с программой:
+# config-default.txt
+# config-miui.txt
+# config-test.txt
+#
+# Что важно:
+# - [app] задает общий вид профиля
+# - каждая [button:любое_имя] создает одну кнопку
+# - section = adb или fastboot
+# - tool_path можно писать относительным: tools/36.0.2/adb.exe
+# - color и hover_color можно менять у каждой кнопки
+
+[app]
+title = Default
+adb_title = ADB
+adb_description = Android Debug Bridge - команды
+fastboot_title = Fastboot
+fastboot_description = Fastboot - команды
+
+[button:adb_reboot]
+section = adb
+tool_path = tools/36.0.2/adb.exe
+command = reboot
+text = adb reboot
+color = #2FA572
+hover_color = #278b61
+
+[button:adb_reboot_bootloader]
+section = adb
+tool_path = tools/36.0.2/adb.exe
+command = reboot bootloader
+text = adb reboot bootloader
+color = #2FA572
+hover_color = #278b61
+
+[button:adb_reboot_fastboot]
+section = adb
+tool_path = tools/36.0.2/adb.exe
+command = reboot fastboot
+text = adb reboot fastboot
+color = #2FA572
+hover_color = #278b61
+
+[button:adb_reboot_recovery]
+section = adb
+tool_path = tools/36.0.2/adb.exe
+command = reboot recovery
+text = adb reboot recovery
+color = #2FA572
+hover_color = #278b61
+
+[button:fastboot_vbmeta_disable]
+section = fastboot
+tool_path = tools/30.0.5/fastboot.exe
+command = --disable-verity --disable-verification flash vbmeta {selected_file}
+text = fastboot --disable-verity --disable-verification flash vbmeta
+color = #3B8ED0
+hover_color = #36719F
+pick_file = vbmeta
+
+[button:fastboot_vbmeta]
+section = fastboot
+tool_path = tools/36.0.2/fastboot.exe
+command = flash vbmeta {selected_file}
+text = fastboot flash STOCK vbmeta
+color = #3B8ED0
+hover_color = #36719F
+pick_file = vbmeta
+
+[button:fastboot_boot]
+section = fastboot
+tool_path = tools/36.0.2/fastboot.exe
+command = flash {partition} {selected_file}
+text = fastboot flash boot_a / boot_b
+color = #3B8ED0
+hover_color = #36719F
+pick_file = boot
+pick_partition = true
+
+[button:fastboot_reboot]
+section = fastboot
+tool_path = tools/36.0.2/fastboot.exe
+command = reboot
+text = fastboot reboot
+color = #3B8ED0
+hover_color = #36719F
