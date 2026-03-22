@@ -1,14 +1,183 @@
-# Несколько конфигов можно хранить рядом с программой:
-# config-default.txt
-# config-miui.txt
-# config-test.txt
+# ============================================================
+#  ADB / FASTBOOT MULTITOOL CONFIG GUIDE
+# ============================================================
 #
-# Что важно:
-# - [app] задает общий вид профиля
-# - каждая [button:любое_имя] создает одну кнопку
-# - section = adb или fastboot
-# - tool_path можно писать относительным: tools/36.0.2/adb.exe
-# - color и hover_color можно менять у каждой кнопки
+# Программа ищет в своей папке файлы:
+#   config-default.txt
+#   config-miui.txt
+#   config-myphone.txt
+#   config-whatever.txt
+#
+# Имя профиля в программе берется из имени файла:
+#   config-default.txt -> профиль "default"
+#   config-miui.txt    -> профиль "miui"
+#
+# Можно держать несколько конфигов рядом и переключать их в UI.
+# Если конфиг кривой, программа постарается вытащить из него максимум.
+#
+# ============================================================
+#  ОБЩАЯ СТРУКТУРА
+# ============================================================
+#
+# [app]
+#   Общие подписи профиля.
+#
+# [button:любое_имя]
+#   Одна секция = одна кнопка.
+#   Любое_имя используется только как внутренний id.
+#
+# Пример:
+#
+# [button:my_reboot]
+# section = adb
+# tool_path = tools/36.0.2/adb.exe
+# command = reboot
+# text = adb reboot
+#
+# ============================================================
+#  СЕКЦИЯ [app]
+# ============================================================
+#
+# Поддерживаемые поля:
+#
+# title
+#   Заголовок профиля. Показывается в названии окна.
+#
+# adb_title
+#   Заголовок блока ADB справа.
+#
+# adb_description
+#   Подпись под заголовком блока ADB.
+#
+# fastboot_title
+#   Заголовок блока Fastboot справа.
+#
+# fastboot_description
+#   Подпись под заголовком блока Fastboot.
+#
+# Парсер также понимает запасные имена:
+#   name -> как title
+#   adb_name -> как adb_title
+#   adb_desc -> как adb_description
+#   fastboot_name -> как fastboot_title
+#   fastboot_desc -> как fastboot_description
+#
+# ============================================================
+#  СЕКЦИЯ [button:...]
+# ============================================================
+#
+# Обязательные поля:
+#
+# section
+#   Куда попадет кнопка:
+#   adb
+#   fastboot
+#
+# tool_path
+#   Путь к adb.exe или fastboot.exe.
+#   Можно писать:
+#   tools/36.0.2/adb.exe
+#   tools/30.0.5/fastboot.exe
+#   C:/somewhere/adb.exe
+#
+# command
+#   Команда БЕЗ имени exe.
+#   Примеры:
+#   reboot
+#   reboot bootloader
+#   flash vbmeta {selected_file}
+#   flash {partition} {selected_file}
+#
+# Необязательные поля:
+#
+# text
+#   Текст на кнопке.
+#
+# color
+#   Цвет кнопки.
+#
+# hover_color
+#   Цвет кнопки при наведении.
+#
+# pick_file
+#   Перед запуском откроет выбор файла.
+#   Допустимые значения:
+#   vbmeta
+#   boot
+#
+# pick_partition
+#   Если true, перед запуском предложит выбрать boot_a / boot_b.
+#
+# ============================================================
+#  ПЛЕЙСХОЛДЕРЫ В command
+# ============================================================
+#
+# {selected_file}
+#   Будет заменен на путь к файлу, выбранному через проводник.
+#   Работает только если указан pick_file.
+#
+# {partition}
+#   Будет заменен на boot_a или boot_b.
+#   Работает только если указан pick_partition = true.
+#
+# Примеры:
+# command = flash vbmeta {selected_file}
+# command = flash {partition} {selected_file}
+#
+# ============================================================
+#  ЗАПАСНЫЕ ИМЕНА КЛЮЧЕЙ
+# ============================================================
+#
+# Парсер понимает не только "идеальные" ключи.
+# Если позже захочешь менять стиль конфига, он все равно попробует понять:
+#
+# section:
+#   section / group / mode
+#
+# tool_path:
+#   tool_path / path / exe / program
+#
+# command:
+#   command / cmd / args / run
+#
+# text:
+#   text / label / title
+#
+# color:
+#   color / fg_color / button_color
+#
+# hover_color:
+#   hover_color / button_hover_color
+#
+# pick_file:
+#   pick_file / file_picker / select_file
+#
+# pick_partition:
+#   pick_partition / select_partition
+#
+# Также парсер спокойно переживает:
+#   key = value
+#   key: value
+#   KEY-NAME = value
+#   key name = value
+#
+# ============================================================
+#  ПОВЕДЕНИЕ ПРОГРАММЫ
+# ============================================================
+#
+# 1. Fastboot-кнопки проверяют, есть ли устройство в Fastboot или ADB.
+# 2. Если нажать Fastboot-команду, а телефон в ADB, программа предложит
+#    перевести его в fastboot.
+# 3. Если нажать ADB-команду, а телефон в Fastboot, программа предложит
+#    перевести его обратно.
+# 4. Если устройство не найдено вообще, команда не стартует.
+# 5. Для ручного терминала версия platform-tools выбирается отдельно в UI.
+# 6. Если конфиг частично битый, программа попробует прочитать хотя бы
+#    пригодные кнопки.
+#
+# ============================================================
+#  ПРИМЕРЫ ГОТОВЫХ КНОПОК
+# ============================================================
 
 [app]
 title = Default
@@ -49,6 +218,14 @@ text = adb reboot recovery
 color = #2FA572
 hover_color = #278b61
 
+[button:adb_devices]
+section = adb
+tool_path = tools/36.0.2/adb.exe
+command = devices
+text = adb devices
+color = #2FA572
+hover_color = #278b61
+
 [button:fastboot_vbmeta_disable]
 section = fastboot
 tool_path = tools/30.0.5/fastboot.exe
@@ -62,7 +239,7 @@ pick_file = vbmeta
 section = fastboot
 tool_path = tools/36.0.2/fastboot.exe
 command = flash vbmeta {selected_file}
-text = fastboot flash STOCK vbmeta
+text = fastboot flash vbmeta
 color = #3B8ED0
 hover_color = #36719F
 pick_file = vbmeta
@@ -82,5 +259,13 @@ section = fastboot
 tool_path = tools/36.0.2/fastboot.exe
 command = reboot
 text = fastboot reboot
+color = #3B8ED0
+hover_color = #36719F
+
+[button:fastboot_devices]
+section = fastboot
+tool_path = tools/36.0.2/fastboot.exe
+command = devices
+text = fastboot devices
 color = #3B8ED0
 hover_color = #36719F

@@ -1048,14 +1048,7 @@ class AndroidToolboxApp(ctk.CTk):
         fastboot_visible = self._is_device_visible_in_fastboot(fastboot_exe)
 
         if not adb_visible and not fastboot_visible:
-            messagebox.showerror(
-                "Устройство не найдено",
-                "Устройство не найдено ни в ADB, ни в Fastboot.",
-                parent=self,
-            )
-            self._append_terminal("Устройство не найдено ни в ADB, ни в Fastboot.")
-            self._set_status("Устройство не найдено.")
-            return False
+            return True
 
         if command_config.section == "fastboot" and adb_visible and not fastboot_visible:
             should_switch = messagebox.askyesno(
